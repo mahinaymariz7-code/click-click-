@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en" class=""><head><script>window.livecodes = window.livecodes || {};</script><title>10 PM</title><meta name="title" content="10 PM"><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0"><link rel="stylesheet" href="./style.css"><script src="https://cdn.jsdelivr.net/npm/es-module-shims@1.10.0/dist/es-module-shims.js" async=""></script><script type="importmap">{
+  "imports": {}
+}</script></head><body>
+
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sequential Interfaces</title>
+<!-- Using a more somber font from Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Slab&amp;display=swap" rel="stylesheet">
+<style>
+  body {
+    /* Background GIF */
+    background-image: url('https://c.tenor.com/AEnNUTVK_O0AAAAC/tenor.gif');
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-position: center;
+    margin: 0;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: 'Arial', sans-serif;
+  }
+  #container {
+    position: relative;
+    text-align: center;
+    background-color: rgba(255, 255, 255, 0.5);
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    max-width: 700px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition: all 1s ease;
+  }
+  #text {
+    font-family: 'Roboto Slab', serif;
+    font-size: 1.5em;
+    margin-bottom: 20px;
+    color: #333;
+  }
+  .circle-button {
+    display: inline-block;
+    width: 40px;
+    height: 40px;
+    background-color: #6C757D;
+    color: #fff;
+    border: none;
+    border-radius: 50%;
+    font-size: 18px;
+    cursor: pointer;
+    line-height: 40px;
+    transition: background-color 0.3s;
+  }
+  .circle-button:hover {
+    background-color: #495057;
+  }
+  #myVideo {
+    max-width: 100%;
+    height: auto;
+    border-radius: 8px;
+  }
+  /* Dramatic overlay for final effect */
+  #dramaticOverlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0,0,0,0.9);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #fff;
+    font-family: 'Roboto Slab', serif;
+    font-size: 2em;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 2s ease;
+  }
+  /* Looping and fade out animation for final message */
+  @keyframes pulse {
+    0% { opacity: 1; }
+    50% { opacity: 0.5; }
+    100% { opacity: 1; }
+  }
+</style>
+
+
+
+<div id="container">
+  <div id="text">You clicked on me?</div>
+  <button class="circle-button" id="nextBtn">→</button>
+</div>
+
+<!-- Dramatic overlay element -->
+<div id="dramaticOverlay"></div>
+
+<script>
+  const texts = [
+    "You clicked on me?",
+    "You still clicked the 2nd time?",
+    "Di ka pa nakakamove on kaya ka nandto noh?",
+    "That's okay",
+    "eto oh, para sa'yo"
+  ];
+
+  let currentIndex = 0;
+
+  const container = document.getElementById('container');
+  const overlay = document.getElementById('dramaticOverlay');
+
+  function showInterface(index) {
+    // Reset overlay
+    overlay.style.opacity = 0;
+    overlay.style.pointerEvents = 'none';
+    overlay.innerHTML = ''; // Clear overlay content
+
+    // Clear existing content
+    container.innerHTML = '';
+
+    if (index < texts.length) {
+      // Show text with button
+      container.innerHTML = `
+        <div id="text">${texts[index]}</div>
+        <button class="circle-button" id="nextBtn">&#8594;</button>
+      `;
+      document.getElementById('nextBtn').addEventListener('click', () => {
+        currentIndex++;
+        showInterface(currentIndex);
+      });
+    } else if (index === texts.length) {
+      // Show video without autoplay
+      container.innerHTML = `
+        <video id="myVideo" width="640" height="360" controls playsinline>
+          <source src="https://www.dropbox.com/scl/fi/4z02ty98fpcppwlx0pdh4/snaptik_7356238129029827846_hd.mp4?rlkey=vfg1ew5719w17s87yhsgebwjj&st=vpmz67mv&dl=1" type="video/mp4" />
+          Your browser does not support the video tag.
+        </video>
+      `;
+      const video = document.getElementById('myVideo');
+
+      // When video ends, trigger the dramatic effect
+      video.removeEventListener('ended', switchToRelapse);
+      video.addEventListener('ended', () => {
+        triggerDramaticEffect();
+      });
+    } else if (index === texts.length + 1) {
+      // Show final message with looping dramatic effect
+      container.innerHTML = `
+        <h2 id="finalMessage">Relapse well</h2>
+      `;
+      startLoopingDramaticEffect();
+      // Schedule fade out after 5 seconds
+      setTimeout(() => {
+        fadeOutFinalMessage();
+      }, 5000);
+    }
+  }
+
+  function switchToRelapse() {
+    showInterface(texts.length + 1);
+  }
+
+  function triggerDramaticEffect() {
+    // Set overlay text
+    overlay.innerHTML = "Siya pa rin noh?";
+    // Animate overlay to show
+    overlay.style.opacity = 1;
+    overlay.style.pointerEvents = 'auto';
+
+    // After 3 seconds, show final interface
+    setTimeout(() => {
+      showInterface(texts.length + 1);
+      // Fade out overlay
+      overlay.style.opacity = 0;
+      overlay.style.pointerEvents = 'none';
+    }, 3000);
+  }
+
+  let loopEffectInterval;
+
+  function startLoopingDramaticEffect() {
+    const finalMsg = document.getElementById('finalMessage');
+    if (finalMsg) {
+      // Apply pulsing animation repeatedly
+      finalMsg.style.animation = 'pulse 1s infinite';
+    }
+  }
+
+  function fadeOutFinalMessage() {
+    const finalMsg = document.getElementById('finalMessage');
+    if (finalMsg) {
+      finalMsg.style.transition = 'opacity 2s ease';
+      finalMsg.style.opacity = 0;
+    }
+  }
+
+  // Initialize first interface
+  showInterface(0);
+</script>
+
+
+<script src="./script.js"></script></body></html>
